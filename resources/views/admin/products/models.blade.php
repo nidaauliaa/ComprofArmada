@@ -11,7 +11,7 @@
     .crumb:hover{color:var(--pr)}
     .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
     .gl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
-    .gl .gi{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid var(--ln);background:var(--bg)}
+    .gl .gi{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;border:1px solid var(--ln);background:var(--bg)}
     .gl .gi .gi-open{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:zoom-in}
     .gl .gi .gi-open img{width:100%;height:100%;object-fit:cover;display:block}
     .gl .gi .gi-open:focus-visible{outline:2px solid var(--pr);outline-offset:-3px}
@@ -117,7 +117,7 @@
                 </label>
 
                 <label>
-                    Foto utama <small>foto bus landscape (maks. 50 MB)</small>
+                    Foto utama <small>foto bus landscape untuk tampilan di Home · JPG/PNG/WebP · maks. 50 MB.</small>
                     <div class="drop" id="mDrop">
                         <span id="mImgText">Klik untuk unggah foto</span>
                         <img id="mImg" src="" alt="" hidden>
@@ -139,6 +139,7 @@
 
                 <div>
                     <b>Galeri foto</b>
+                    <small class="mu" style="display:block;margin:4px 0 8px">JPG/PNG/WebP · maks. 50 MB per foto · maks. 20 foto · tampil rasio 4:5 di website</small>
                     <p class="gh" id="mGalHint">Pilih beberapa foto sekaligus atau tambah bertahap. Klik (✕) untuk menghapus.</p>
                     <div class="gl" id="mGalOld"></div>
                     <button type="button" class="b o s" id="mGalBtn"><svg class="i"><use href="#i-plus"/></svg> Tambah foto galeri</button>

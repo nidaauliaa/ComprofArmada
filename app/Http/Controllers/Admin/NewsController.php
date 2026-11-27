@@ -71,8 +71,10 @@ class NewsController extends Controller
     public function thumbnail(Request $request, News $news): RedirectResponse
     {
         $request->validate([
-            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
-        ], [], ['thumbnail' => 'Thumbnail']);
+            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+        ], [
+            'thumbnail.max' => 'Thumbnail maksimal 15 MB.',
+        ], ['thumbnail' => 'Thumbnail']);
 
         $this->deleteFile($news->thumbnail_path);
         $news->update(['thumbnail_path' => $this->storeThumbnail($request->file('thumbnail'))]);

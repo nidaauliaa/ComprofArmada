@@ -23,7 +23,7 @@ class NewsRequest extends FormRequest
             'category'                 => ['required', Rule::in(News::CATEGORIES)],
             'published_at'             => ['required', 'date'],
             'is_active'                => ['nullable', 'boolean'],
-            'thumbnail'                => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'thumbnail'                => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'remove_thumbnail'         => ['nullable', 'boolean'],
 
             'blocks'                   => ['nullable', 'array', 'max:60'],
@@ -55,7 +55,9 @@ class NewsRequest extends FormRequest
             'image'      => ':attribute harus berupa gambar.',
             'mimes'      => ':attribute harus berformat JPG, PNG, atau WebP.',
             'uploaded'   => ':attribute gagal diunggah. Kemungkinan ukuran file terlalu besar, coba kecilkan fotonya.',
-            'max.file'   => ':attribute maksimal 8 MB.',
+            'thumbnail.max'       => 'Thumbnail maksimal 15 MB.',
+            'blocks.*.image.max'  => 'Gambar isi berita maksimal 8 MB.',
+            'max.file'            => ':attribute terlalu besar.',
             'max.string' => ':attribute terlalu panjang.',
         ];
     }

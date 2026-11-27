@@ -152,7 +152,7 @@ footer a:hover{color:var(--red-primary)}
                 <img src="{{ asset('storage/' . $img) }}" alt="{{ $m->name }}">
               @endif
             </div>
-            <h3>{{ $m->name }}</h3>
+            <h3>{{ $m->brand ?: $m->name }}</h3>
             <p class="mspec">{{ $m->t('subtitle') }}</p>
             <span class="mmore">{{ __('site.view_model') }}</span>
           </a>

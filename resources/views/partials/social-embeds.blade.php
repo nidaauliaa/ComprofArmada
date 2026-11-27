@@ -105,9 +105,6 @@
                             title="{{ $c['title'] }}"
                             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
                         </iframe>
-
-                        <a class="ig-hit" href="{{ $c['link'] ?? $igUrl }}" target="_blank" rel="noopener"
-                        aria-label="{{ $c['title'] }}"></a>
                     </div>
                 @endforeach
             </div>

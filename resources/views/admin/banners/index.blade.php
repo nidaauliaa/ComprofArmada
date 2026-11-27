@@ -61,7 +61,7 @@
                 <p class="mu" style="font-size: 13px; margin-bottom: 14px;">Terjemahan diisi manual. Jika kosong, website memakai bahasa ID.</p>
 
                 <label>
-                    Foto latar <small>Foto landscape. Kosongkan untuk latar gradasi</small>
+                    Foto latar <small>Foto landscape · JPG/PNG/WebP · maks. 2 MB. Kosongkan untuk latar gradasi</small>.
                     <div class="drop" onclick="document.getElementById('imageInput').click()">
                         <span id="imgPreviewText">Klik untuk unggah foto</span>
                         <img id="imgPreview" src="" hidden>

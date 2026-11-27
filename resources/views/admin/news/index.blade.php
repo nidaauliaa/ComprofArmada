@@ -34,7 +34,7 @@
             {{-- kotak foto: klik untuk ganti thumbnail langsung --}}
             <form method="POST" action="{{ route('admin.news.thumbnail', $n) }}" enctype="multipart/form-data" style="margin:0">
                 @csrf @method('PATCH')
-                <label class="ri up" title="Klik untuk ganti thumbnail">
+                <label class="ri up" title="Klik untuk ganti thumbnail (maks. 15 MB)">
                     @if ($n->thumbnail_url)
                         <img src="{{ $n->thumbnail_url }}" alt="">
                     @else
@@ -103,9 +103,9 @@
             {{-- thumbnail --}}
             <label>Thumbnail <small>tampil di slider berita dan daftar</small>
                 <small class="mu" style="display:block">
-                    Boleh upload foto ukuran berapa saja. Di website akan otomatis dipotong tengah dan
-                    disesuaikan menjadi <b>880 × 400 px</b> (rasio 11:5). Untuk hasil terbaik, upload foto
-                    dengan ukuran/rasio itu. JPG/PNG/WebP, maks. 8 MB.
+                    Pilih foto (JPG/PNG/WebP, <b>maks. 15 MB</b>), lalu geser dan zoom di jendela yang muncul untuk mengatur
+                    posisinya. Hasilnya otomatis menjadi <b>880 × 400 px</b> (rasio 11:5). Setelah foto dipilih, tombol
+                    <b>Atur posisi foto</b> muncul untuk mengubah posisinya lagi.
                 </small>
                 <span class="drop" id="nThumbDrop">
                     <img id="nThumbImg" alt="" hidden>
@@ -164,4 +164,5 @@
     };
 </script>
 <script src="{{ asset('js/admin-news.js') }}?v={{ @filemtime(public_path('js/admin-news.js')) }}"></script>
+<script src="{{ asset('js/news-thumb-crop.js') }}?v={{ @filemtime(public_path('js/news-thumb-crop.js')) }}"></script>
 @endpush

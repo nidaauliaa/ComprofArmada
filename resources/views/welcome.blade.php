@@ -167,8 +167,6 @@ nav a:not(.btn):hover::after{width:100%}
 .ig-card:hover{box-shadow:0 28px 50px rgba(8,15,32,.5)}
 /* iframe embed Instagram: ukuran asli 400px, lalu diperbesar/digeser lewat JS supaya hanya area video yang terlihat */
 .ig-frame{position:absolute;top:0;left:0;width:400px;height:760px;border:0;display:block;background:#000;transform-origin:0 0}
-.ig-hit{position:absolute;inset:0;z-index:5;pointer-events:none}
-.ig-card[data-slot="-1"] .ig-hit,.ig-card[data-slot="4"] .ig-hit{pointer-events:auto;cursor:pointer}
 .ig-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:linear-gradient(160deg,#12274d,#0a7bb8);color:#fff}
 .ig-empty .logo-icon{width:12px;height:18px}
 .ig-empty strong{font:800 24px/1 var(--hd);text-transform:uppercase}
@@ -182,8 +180,6 @@ nav a:not(.btn):hover::after{width:100%}
   .ig-card{width:calc((100% - 10px)/2)}
   .ig-card[data-slot="2"]{--sc:.92;opacity:.35}
   .ig-card[data-slot="3"],.ig-card[data-slot="4"]{opacity:0;pointer-events:none}
-  .ig-card[data-slot="2"] .ig-hit{pointer-events:auto;cursor:pointer}
-  .ig-card[data-slot="3"] .ig-hit,.ig-card[data-slot="4"] .ig-hit{pointer-events:none}
 }
 
 /* BERITA */
@@ -712,67 +708,112 @@ footer a:hover{color:var(--red-primary)}
   box.addEventListener('click',play);
   box.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}});
 })();
-// Carousel Instagram (looping, kartu pinggir memudar). Kartu dibuat server dari menu admin Instagram.
-// Kalau header Instagram masih terlihat / video terpotong, ubah angka di IG_CROP:
-//   header = tinggi header embed (px), reel = lebar video dibanding lebar embed (0-1)
-var IG_CROP={base:400,header:62,reel:0.69,overscan:1.03};
-var IG_AUTOROTATE=true; // true = geser otomatis (tidak disarankan, mengganggu saat video diputar)
-(function(){
-  var rail=document.getElementById('igRail');
-  if(!rail)return;
-  var cards=[].slice.call(rail.querySelectorAll('.ig-card')),n=cards.length,start=0,timer;
-  if(!n)return;
-  // perbesar + geser iframe supaya hanya area video yang terlihat di kartu
-  function fit(){
-    cards.forEach(function(c){
-      var f=c.querySelector('.ig-frame');if(!f)return;
-      if(f.dataset.mode==='crop'){
-        var k=c.clientWidth/(IG_CROP.base*IG_CROP.reel)*IG_CROP.overscan;
-        var tx=-(IG_CROP.base*(1-IG_CROP.reel)/2)*k-(IG_CROP.base*IG_CROP.reel*k*(IG_CROP.overscan-1)/IG_CROP.overscan)/2;
-        f.style.width=IG_CROP.base+'px';f.style.height='760px';
-        f.style.transform='translate('+tx.toFixed(2)+'px,'+(-IG_CROP.header*k).toFixed(2)+'px) scale('+k.toFixed(4)+')';
-      }else{
-        // Facebook / TikTok / YouTube / postingan foto: skala memenuhi kartu, ditengahkan
-        var w=Number(f.dataset.w)||350,h=Number(f.dataset.h)||600,cw=c.clientWidth,ch=c.clientHeight;
-        var s=Math.max(cw/w,ch/h);
-        f.style.width=w+'px';f.style.height=h+'px';
-        f.style.transform='translate('+((cw-w*s)/2).toFixed(2)+'px,'+((ch-h*s)/2).toFixed(2)+'px) scale('+s.toFixed(4)+')';
-      }
-    });
-  }
-  function slotOf(i){var m=((i-start)%n+n)%n;return m===n-1?-1:m}
-  function render(){
-    cards.forEach(function(c,i){
-      var s=slotOf(i),old=c.dataset.slot;
-      if(old!==undefined&&Math.abs(s-Number(old))>1){
-        c.style.transition='none';c.style.opacity='0';c.dataset.slot=s;
-        void c.offsetWidth;
-        c.style.transition='';c.style.opacity='';
-      }else c.dataset.slot=s;
-    });
-  }
-  function next(){start=(start+1)%n;render()}
-  function prev(){start=(start-1+n)%n;render()}
-  document.getElementById('igNext').addEventListener('click',function(){next();restart()});
-  document.getElementById('igPrev').addEventListener('click',function(){prev();restart()});
-  // klik kartu fade (lapisan transparan di atas iframe) = geser
-  cards.forEach(function(c){
-    c.querySelector('.ig-hit').addEventListener('click',function(){
-      Number(c.dataset.slot)<0?prev():next();restart();
-    });
-  });
-  // swipe di HP (di area selain video)
-  var x0=null;
-  rail.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
-  rail.addEventListener('touchend',function(e){
-    if(x0===null)return;
-    var dx=e.changedTouches[0].clientX-x0;x0=null;
-    if(Math.abs(dx)>40){dx<0?next():prev();restart()}
-  });
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function restart(){clearInterval(timer);if(IG_AUTOROTATE&&!reduce)timer=setInterval(next,3500)}
-  window.addEventListener('resize',fit);
-  render();fit();restart();
+
+// Carousel Instagram - navigasi hanya melalui tombol panah
+var IG_CROP = {
+    base: 400,
+    header: 62,
+    reel: 0.69,
+    overscan: 1.03
+};
+
+(function () {
+    var rail = document.getElementById('igRail');
+    if (!rail) return;
+
+    var cards = [].slice.call(rail.querySelectorAll('.ig-card'));
+    var n = cards.length;
+    var start = 0;
+
+    if (!n) return;
+
+    function fit() {
+        cards.forEach(function (c) {
+            var f = c.querySelector('.ig-frame');
+            if (!f) return;
+
+            if (f.dataset.mode === 'crop') {
+                var k = c.clientWidth /
+                    (IG_CROP.base * IG_CROP.reel) *
+                    IG_CROP.overscan;
+
+                var tx =
+                    -(IG_CROP.base * (1 - IG_CROP.reel) / 2) * k -
+                    (IG_CROP.base * IG_CROP.reel * k *
+                    (IG_CROP.overscan - 1) / IG_CROP.overscan) / 2;
+
+                f.style.width = IG_CROP.base + 'px';
+                f.style.height = '760px';
+                f.style.transform =
+                    'translate(' + tx.toFixed(2) + 'px,' +
+                    (-IG_CROP.header * k).toFixed(2) +
+                    'px) scale(' + k.toFixed(4) + ')';
+            } else {
+                var w = Number(f.dataset.w) || 350;
+                var h = Number(f.dataset.h) || 600;
+                var cw = c.clientWidth;
+                var ch = c.clientHeight;
+                var s = Math.max(cw / w, ch / h);
+
+                f.style.width = w + 'px';
+                f.style.height = h + 'px';
+                f.style.transform =
+                    'translate(' +
+                    ((cw - w * s) / 2).toFixed(2) + 'px,' +
+                    ((ch - h * s) / 2).toFixed(2) +
+                    'px) scale(' + s.toFixed(4) + ')';
+            }
+        });
+    }
+
+    function slotOf(i) {
+        var m = ((i - start) % n + n) % n;
+        return m === n - 1 ? -1 : m;
+    }
+
+    function render() {
+        cards.forEach(function (c, i) {
+            var s = slotOf(i);
+            var old = c.dataset.slot;
+
+            if (old !== undefined && Math.abs(s - Number(old)) > 1) {
+                c.style.transition = 'none';
+                c.style.opacity = '0';
+                c.dataset.slot = s;
+                void c.offsetWidth;
+                c.style.transition = '';
+                c.style.opacity = '';
+            } else {
+                c.dataset.slot = s;
+            }
+        });
+    }
+
+    function next() {
+        start = (start + 1) % n;
+        render();
+    }
+
+    function prev() {
+        start = (start - 1 + n) % n;
+        render();
+    }
+
+    var nextBtn = document.getElementById('igNext');
+    var prevBtn = document.getElementById('igPrev');
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', next);
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', prev);
+    }
+
+    window.addEventListener('resize', fit);
+
+    render();
+    fit();
 })();
 </script>
 <script src="{{ asset('js/public-header.js') }}" defer></script>
