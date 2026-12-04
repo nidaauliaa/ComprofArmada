@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin-gustam.css') }}?v={{ @filemtime(public_path('css/admin-gustam.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-extra.css') }}?v={{ @filemtime(public_path('css/admin-extra.css')) }}">
     <style>
         .ab-page {
             --ab-background: #ffffff;
@@ -579,6 +579,21 @@
             content: counter(ab-repeat, decimal-leading-zero);
         }
 
+        /* Tombol geser (drag) dan hapus pada tiap baris: Statistik, Filosofi, Sejarah */
+        .ab-repeat-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+        .ab-auto-badge + .ab-repeat-tools { margin-left: 0; }
+        .ab-drag, .ab-del {
+            display: inline-grid; place-items: center; min-width: 36px; height: 32px; padding: 0 8px;
+            border: 1px solid var(--ab-border); border-radius: 8px; background: var(--ab-card);
+            color: var(--ab-muted-foreground); font: 600 12px/1 inherit; cursor: pointer;
+        }
+        .ab-drag { cursor: grab; touch-action: none; user-select: none; font-size: 16px; letter-spacing: -2px; }
+        .ab-drag:active { cursor: grabbing; }
+        .ab-del:hover, .ab-del:focus-visible { border-color: #dc2626; color: #dc2626; }
+        .ab-drag:focus-visible, .ab-del:focus-visible { outline: 2px solid var(--ab-accent-foreground, #2563eb); outline-offset: 2px; }
+        .ab-repeat-item.ab-dragging { opacity: .55; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+        .ab-add-button[disabled] { opacity: .5; cursor: not-allowed; }
+
         .ab-auto-badge {
             margin-left: auto;
             padding: 3px 7px;
@@ -652,6 +667,15 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        .ab-upload-preview { position: relative; }
+        .ab-upload-preview.is-new { border: 2px solid #16a34a; }
+        .ab-preview-tag {
+            position: absolute; left: 6px; right: 6px; bottom: 6px;
+            padding: 4px 6px; border-radius: 6px;
+            background: rgba(22, 163, 74, .92); color: #fff;
+            font-size: 11px; font-weight: 600; text-align: center;
         }
 
         .ab-upload-placeholder {
@@ -867,6 +891,7 @@
             ['value' => [], 'since' => null, 'label' => []],
         ]);
         $statRows = is_array($statRows) ? array_values($statRows) : [];
+        $statRows['__I__'] = ['value' => [], 'since' => null, 'label' => []];
 
         // Default 5 poin filosofi jika kosong
         $philRows = old('philosophy', $d['philosophy'] ?? [[], [], [], [], []]);
@@ -976,9 +1001,10 @@
 
                     <p class="ab-note" id="statsSinceHelp">Statistik pertama dihitung otomatis dari tahun berdiri. Statistik lainnya diisi manual.</p>
 
-                    <div class="ab-repeat-list">
+                    <div class="ab-repeat-list" data-repeat="stats" data-max="8">
                         @foreach ($statRows as $i => $r)
-                            <div class="ab-repeat-item">
+                            @if ($i === '__I__')<template id="tpl-stats">@endif
+                            <div class="ab-repeat-item" @if ($i === 0) data-fixed="1" @endif>
                                 <div class="ab-repeat-head">
                                     <span class="ab-repeat-no" aria-hidden="true"></span>
                                     <strong>{{ $i === 0 ? 'Pengalaman perusahaan' : 'Statistik tambahan' }}</strong>
@@ -999,8 +1025,14 @@
                                     <x-lang-tabs name="stats[{{ $i }}][label]" label="Keterangan" :values="$r['label'] ?? []" />
                                 </div>
                             </div>
+                            @if ($i === '__I__')</template>@endif
                         @endforeach
                     </div>
+
+                    <button type="button" class="ab-add-button" data-add="stats">
+                        <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
+                        Tambah statistik
+                    </button>
                 </div>
             </section>
 
@@ -1017,7 +1049,7 @@
 
                     <div class="ab-profile-grid">
                         <div class="ab-upload-panel">
-                            <div class="ab-upload-preview">
+                            <div class="ab-upload-preview" id="directorPhotoBox">
                                 @if ($about->photoUrl())
                                     <img src="{{ $about->photoUrl() }}" alt="Foto direktur saat ini">
                                 @else
@@ -1028,12 +1060,12 @@
                                 @endif
                             </div>
 
-                            <input class="ab-file-input" id="directorPhoto" type="file" name="director_photo" accept="image/jpeg,image/png,image/webp" aria-describedby="directorPhotoHelp" data-photo-input>
+                            <input class="ab-file-input" id="directorPhoto" type="file" name="director_photo" accept="image/jpeg,image/png,image/webp" data-max-mb="4" data-label="Foto direktur" aria-describedby="directorPhotoHelp" data-photo-input data-preview-box="#directorPhotoBox" data-preview-name="#directorPhotoName">
                             <label class="ab-file-action" for="directorPhoto">
                                 <svg class="i" aria-hidden="true"><use href="#i-up"/></svg>
                                 Pilih foto
                             </label>
-                            <span class="ab-file-name" data-file-name aria-live="polite">Belum ada file baru dipilih</span>
+                            <span class="ab-file-name" id="directorPhotoName" data-file-name aria-live="polite">Belum ada file baru dipilih</span>
                             <p class="ab-note" id="directorPhotoHelp">JPG, PNG, atau WEBP. Maksimal 4 MB dengan rasio potret 4:5.</p>
 
                             @if ($about->photoUrl())
@@ -1109,7 +1141,7 @@
                         <x-lang-tabs name="philosophy_sub" label="Kalimat di bawah judul" :values="$d['philosophy_sub'] ?? []" />
                     </div>
 
-                    <div class="ab-repeat-list" data-repeat="philosophy">
+                    <div class="ab-repeat-list" data-repeat="philosophy" data-max="8">
                         @foreach ($philRows as $i => $r)
                             @if ($i === '__I__')<template id="tpl-philosophy">@endif
                             <div class="ab-repeat-item">
@@ -1146,7 +1178,7 @@
                         <x-lang-tabs name="history_sub" label="Kalimat di bawah judul" :values="$d['history_sub'] ?? []" />
                     </div>
 
-                    <div class="ab-repeat-list" data-repeat="history">
+                    <div class="ab-repeat-list" data-repeat="history" data-max="30">
                         @foreach ($histRows as $i => $r)
                             @if ($i === '__I__')<template id="tpl-history">@endif
                             <div class="ab-repeat-item">
@@ -1320,6 +1352,79 @@
     activateTab(hashTarget, { updateHash: false });
   }
 
+  /* ---- Hapus & geser baris (Statistik, Filosofi, Sejarah) — ADM-091 / ADM-096 ---- */
+  function listItems(host) {
+    return [].slice.call(host.children).filter(function (el) { return el.classList.contains('ab-repeat-item'); });
+  }
+  function refreshAdd(host) {
+    var key = host.getAttribute('data-repeat');
+    var max = parseInt(host.getAttribute('data-max') || '0', 10);
+    var btn = document.querySelector('[data-add="' + key + '"]');
+    if (!btn || !max) return;
+    var full = listItems(host).length >= max;
+    btn.disabled = full;
+    btn.title = full ? 'Maksimal ' + max + ' baris' : '';
+  }
+  function moveBy(host, item, dir) {
+    var items = listItems(host).filter(function (el) { return !el.hasAttribute('data-fixed'); });
+    var idx = items.indexOf(item), to = idx + dir;
+    if (idx < 0 || to < 0 || to >= items.length) return;
+    if (dir < 0) host.insertBefore(item, items[to]); else host.insertBefore(item, items[to].nextSibling);
+  }
+  function decorate(host, item) {
+    if (item.hasAttribute('data-fixed') || item.querySelector('.ab-repeat-tools')) return;
+    var head = item.querySelector('.ab-repeat-head');
+    if (!head) return;
+    var tools = document.createElement('span');
+    tools.className = 'ab-repeat-tools';
+    tools.innerHTML =
+      '<button type="button" class="ab-drag" title="Tahan lalu geser untuk mengubah urutan (atau tekan panah atas/bawah)" aria-label="Geser urutan">⋮⋮</button>' +
+      '<button type="button" class="ab-del" title="Hapus baris ini" aria-label="Hapus baris ini">Hapus</button>';
+    head.appendChild(tools);
+
+    var del = tools.querySelector('.ab-del');
+    del.addEventListener('click', function () {
+      if (!window.confirm('Hapus baris ini? Perubahan baru tersimpan setelah Anda menekan tombol Simpan.')) return;
+      item.parentNode.removeChild(item);
+      refreshAdd(host);
+    });
+
+    var drag = tools.querySelector('.ab-drag');
+    drag.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveBy(host, item, -1); drag.focus(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveBy(host, item, 1); drag.focus(); }
+    });
+    drag.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      item.classList.add('ab-dragging');
+      try { drag.setPointerCapture(e.pointerId); } catch (err) {}
+      function onMove(ev) {
+        var others = listItems(host).filter(function (el) { return el !== item && !el.hasAttribute('data-fixed'); });
+        var before = null;
+        for (var k = 0; k < others.length; k++) {
+          var r = others[k].getBoundingClientRect();
+          if (ev.clientY < r.top + r.height / 2) { before = others[k]; break; }
+        }
+        if (before) { if (item.nextElementSibling !== before) host.insertBefore(item, before); }
+        else if (host.lastElementChild !== item) host.appendChild(item);
+      }
+      function onUp() {
+        item.classList.remove('ab-dragging');
+        drag.removeEventListener('pointermove', onMove);
+        drag.removeEventListener('pointerup', onUp);
+        drag.removeEventListener('pointercancel', onUp);
+      }
+      drag.addEventListener('pointermove', onMove);
+      drag.addEventListener('pointerup', onUp);
+      drag.addEventListener('pointercancel', onUp);
+    });
+  }
+  [].slice.call(document.querySelectorAll('[data-repeat]')).forEach(function (host) {
+    listItems(host).forEach(function (item) { decorate(host, item); });
+    refreshAdd(host);
+  });
+
   [].slice.call(document.querySelectorAll('[data-add]')).forEach(function (btn) {
     btn.addEventListener('click', function () {
       var key = btn.getAttribute('data-add');
@@ -1332,6 +1437,8 @@
       var row = wrap.firstElementChild;
       if (!row) return;
       host.appendChild(row);
+      decorate(host, row);
+      refreshAdd(host);
       applyLocale(currentLocale, row);
       var f = row.querySelector('select, input, textarea');
       if (f) f.focus();
@@ -1350,3 +1457,8 @@
 })();
 </script>
 @endpush
+
+@push('scripts')
+<script src="{{ asset('js/admin-photo-preview.js') }}?v={{ @filemtime(public_path('js/admin-photo-preview.js')) }}"></script>
+@endpush
+

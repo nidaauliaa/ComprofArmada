@@ -40,7 +40,7 @@
                     @else
                         <svg class="i"><use href="#i-news"/></svg>
                     @endif
-                    <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
+                    <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" data-max-mb="15" data-label="Thumbnail" hidden onchange="this.form.submit()">
                     <em class="cm"><svg class="i"><use href="#i-up"/></svg></em>
                 </label>
             </form>
@@ -111,7 +111,7 @@
                     <img id="nThumbImg" alt="" hidden>
                     <span id="nThumbHint"><svg class="i"><use href="#i-up"/></svg><b>Klik untuk unggah foto</b></span>
                 </span>
-                <input type="file" name="thumbnail" id="nThumb" accept="image/jpeg,image/png,image/webp" hidden>
+                <input type="file" name="thumbnail" id="nThumb" accept="image/jpeg,image/png,image/webp" data-max-mb="15" data-label="Thumbnail" hidden>
             </label>
             <label class="ck" id="nRmWrap" hidden><input type="checkbox" name="remove_thumbnail" value="1"> Hapus thumbnail</label>
 

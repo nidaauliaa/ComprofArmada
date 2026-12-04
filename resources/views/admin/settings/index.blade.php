@@ -5,7 +5,7 @@
 @section('page_title', 'Pengaturan Situs')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin-gustam.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-extra.css') }}">
     <style>
         .settings-grid { display: grid; gap: 20px; }
     </style>
@@ -35,7 +35,7 @@
             <div style="margin-bottom:14px">
                 <b>Logo New Armada</b>
                 <small class="mu">
-                    PNG/JPG/WEBP/SVG, maks. 2 MB.
+                    PNG/JPG/WEBP/SVG, maks. 2 MB. Unggah logo berupa IKON saja (tanpa tulisan); tulisan NEW ARMADA ditambahkan otomatis di samping logo pada laptop/tablet.
                 </small>
 
                 @if (!empty($v['logo']))
@@ -53,12 +53,12 @@
                     </label>
                 @endif
 
-                <input type="file" name="logo"
+                <input type="file" name="logo" data-max-mb="2" data-label="Logo" data-types="jpg,jpeg,png,webp,svg"
                     accept="image/png,image/jpeg,image/webp,image/svg+xml">
             </div>
 
             <p class="mu" style="font-size:13px;margin:0">
-                Tulisan NEW ARMADA tetap ditampilkan meskipun logo belum diunggah.
+                Bila logo belum diunggah, ikon bawaan New Armada dipakai.
             </p>
         </div>
 
@@ -79,7 +79,7 @@
                     </label>
                 @endif
 
-                <input type="file" name="profile_video" accept="video/mp4,video/webm,video/quicktime">
+                <input type="file" name="profile_video" accept="video/mp4,video/webm,video/quicktime" data-max-mb="300" data-types="mp4,webm,mov" data-label="Video profil">
             </div>
 
             <label class="ab-lbl" style="display:block;">

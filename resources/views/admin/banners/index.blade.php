@@ -66,7 +66,7 @@
                         <span id="imgPreviewText">Klik untuk unggah foto</span>
                         <img id="imgPreview" src="" hidden>
                     </div>
-                    <input type="file" name="image" id="imageInput" accept="image/*" hidden onchange="previewImage(this)">
+                    <input type="file" name="image" id="imageInput" accept="image/*" data-max-mb="2" data-label="Foto banner" hidden onchange="previewImage(this)">
                 </label>
 
                 <!-- TAB BHS INDONESIA -->

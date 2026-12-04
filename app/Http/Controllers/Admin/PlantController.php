@@ -30,7 +30,8 @@ class PlantController extends Controller
         $this->keepSingleHq($plant);
 
         return redirect()->route('admin.plants.index')
-            ->with('success', 'Lokasi tersimpan. Website sudah diperbarui.');
+            ->with('success', 'Lokasi tersimpan. Website sudah diperbarui.')
+            ->with($this->hqWarning());
     }
 
     public function update(PlantRequest $request, Plant $plant): RedirectResponse
@@ -39,14 +40,15 @@ class PlantController extends Controller
         $this->keepSingleHq($plant);
 
         return redirect()->route('admin.plants.index')
-            ->with('success', 'Perubahan lokasi tersimpan. Website sudah diperbarui.');
+            ->with('success', 'Perubahan lokasi tersimpan. Website sudah diperbarui.')
+            ->with($this->hqWarning());
     }
 
     public function destroy(Plant $plant): RedirectResponse
     {
         $plant->delete();
 
-        return redirect()->route('admin.plants.index')->with('success', 'Lokasi dihapus.');
+        return redirect()->route('admin.plants.index')->with('success', 'Lokasi dihapus.')->with($this->hqWarning());
     }
 
     /** Saklar Tayang / Sembunyikan di daftar (dipanggil lewat fetch, tanpa reload). */
@@ -75,6 +77,14 @@ class PlantController extends Controller
     }
 
     /** Hanya satu lokasi yang boleh jadi kantor pusat (HQ). */
+    /** Peringatan bila tidak ada satu pun plant bertanda HQ (nomor/alamat halaman Kontak mengambil data HQ). */
+    private function hqWarning(): array
+    {
+        return Plant::where('is_hq', true)->exists()
+            ? []
+            : ['warning' => 'Belum ada Plant yang ditandai sebagai HQ. Halaman Kontak memakai data HQ, jadi nomor dan alamat kantor pusat belum tampil. Tandai satu plant sebagai HQ.'];
+    }
+
     private function keepSingleHq(Plant $plant): void
     {
         if ($plant->is_hq) {

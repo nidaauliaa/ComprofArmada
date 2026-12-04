@@ -35,6 +35,17 @@ class Setting extends Model
         Cache::forget('site.settings');
     }
 
+    /** Logo header: memakai logo yang diunggah di Pengaturan Situs bila ada, jika tidak logo bawaan (ikon; tulisan NEW ARMADA ditambahkan otomatis di samping logo). */
+    public static function headerLogoUrl(): string
+    {
+        $logo = static::get('logo');
+        if ($logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($logo)) {
+            return asset('storage/'.$logo);
+        }
+
+        return asset('img/armada-icon.png');
+    }
+
     /** Nilai multi bahasa untuk bahasa aktif; jika kosong pakai Indonesia. */
     public static function tr(string $key, ?string $locale = null): string
     {

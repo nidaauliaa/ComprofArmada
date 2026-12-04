@@ -43,7 +43,8 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), 900);
+            RateLimiter::hit($this->emailThrottleKey(), 900);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -51,6 +52,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->emailThrottleKey());
     }
 
     /**
@@ -60,13 +62,14 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        // 5 kegagalan dari kombinasi email+IP, atau 10 kegagalan pada email yang sama (walau IP berganti-ganti)
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5) && ! RateLimiter::tooManyAttempts($this->emailThrottleKey(), 10)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = max(RateLimiter::availableIn($this->throttleKey()), RateLimiter::availableIn($this->emailThrottleKey()));
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -82,5 +85,11 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    /** Kunci tambahan hanya berdasarkan email (IP di hosting gratis bisa berubah-ubah di tiap permintaan). */
+    public function emailThrottleKey(): string
+    {
+        return 'login-email|'.Str::transliterate(Str::lower($this->string('email')));
     }
 }

@@ -245,23 +245,27 @@ footer a:hover{color:var(--red-primary)}
 .news-img{position:relative}
 .news-img.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:none}
 </style>
-<link rel="stylesheet" href="{{ asset('css/gustam-public.css') }}?v={{ @filemtime(public_path('css/gustam-public.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
+<script src="{{ asset('js/touch-swipe.js') }}?v={{ @filemtime(public_path('js/touch-swipe.js')) }}"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Lewati ke konten</a>
 
+<script>(function(){var d=document.documentElement;if(/Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent))d.classList.add('hdr-phone');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('hdr-ready')})})})();</script>
 <header id="siteHeader">
   <div class="wrap nav">
     <a class="brand" href="{{ url('/') }}" aria-label="New Armada">
-        <img class="site-logo-horizontal" src="{{ asset('storage/images/armada-logo-horizontal.png') }}" alt="New Armada" width="200" height="28">
-        <!-- <span class="brand-text">NEW ARMADA</span> -->
+        <img class="site-logo-horizontal" src="{{ \App\Models\Setting::headerLogoUrl() }}" alt="New Armada" width="200" height="28">
+        <span class="brand-word" aria-hidden="true"><span class="brand-word-in"><img src="{{ asset('img/armada-wordmark.png') }}" alt="" width="180" height="30"></span></span>
       </a>
     <nav>
-      <a href="#produk">{{ __('site.products') }}</a>
-      <a href="#unit">{{ __('site.business_unit') }}</a>
-      <a href="#berita">{{ __('site.news') }}</a>
-      <a href="#plant">{{ __('site.location') }}</a>
-      <a href="{{ route('about') }}">{{ __('site.about_us') }}</a>
+      <div class="nav-links"><div class="nav-links-in"><div class="nav-links-row">
+        <a href="#produk">{{ __('site.products') }}</a>
+        <a href="#unit">{{ __('site.business_unit') }}</a>
+        <a href="#berita">{{ __('site.news') }}</a>
+        <a href="#plant">{{ __('site.location') }}</a>
+      </div></div></div>
+      <a class="nav-about" href="{{ route('about') }}">{{ __('site.about_us') }}</a>
       {{-- <button type="button" class="lang icon" data-search-open aria-label="{{ __('site.search') }}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button> --}}
       <x-lang-switcher />
       <a class="btn btn-red" href="{{ url('/kontak') }}">{{ __('site.contact_us') }}</a>
@@ -639,6 +643,8 @@ footer a:hover{color:var(--red-primary)}
   document.getElementById('prevSlide').addEventListener('click',function(){go(cur-1)});
   document.getElementById('nextSlide').addEventListener('click',function(){go(cur+1)});
   go(0);
+  // Geser layar sentuh: kiri = slide berikutnya, kanan = sebelumnya
+  if(window.attachSwipe)attachSwipe(document.getElementById('heroSlider'),{next:function(){go(cur+1)},prev:function(){go(cur-1)}});
 })();
 
 // Kartu kategori aktif
@@ -679,7 +685,7 @@ footer a:hover{color:var(--red-primary)}
 })();
 </script>
 @include('partials.search-overlay')
-<script src="{{ asset('js/gustam-public.js') }}?v={{ @filemtime(public_path('js/gustam-public.js')) }}" defer></script>
+<script src="{{ asset('js/site.js') }}?v={{ @filemtime(public_path('js/site.js')) }}" defer></script>
 <script>
 // Video profil: file upload (kalau ada) atau YouTube. Baru dimuat setelah diklik supaya halaman ringan.
 (function(){
@@ -810,12 +816,34 @@ var IG_CROP = {
         prevBtn.addEventListener('click', prev);
     }
 
+    // Tombol kiri/kanan reels (desktop)
+    var nextSide = document.getElementById('igNextSide');
+    var prevSide = document.getElementById('igPrevSide');
+    if (nextSide) nextSide.addEventListener('click', next);
+    if (prevSide) prevSide.addEventListener('click', prev);
+
+    // Geser layar sentuh. Iframe menangkap sentuhan, jadi ada lapisan transparan (.ig-swipe) khusus layar sentuh.
+    // Ketukan singkat membuka lapisan selama 6 detik agar konten (reel/tautan) di dalam kartu bisa diketuk.
+    var swipeLayer = document.getElementById('igSwipe');
+    if (swipeLayer && window.attachSwipe) {
+        var releaseTimer;
+        attachSwipe(swipeLayer, {
+            next: next,
+            prev: prev,
+            tap: function () {
+                swipeLayer.classList.add('off');
+                clearTimeout(releaseTimer);
+                releaseTimer = setTimeout(function () { swipeLayer.classList.remove('off'); }, 6000);
+            }
+        });
+    }
+
     window.addEventListener('resize', fit);
 
     render();
     fit();
 })();
 </script>
-<script src="{{ asset('js/public-header.js') }}" defer></script>
+<script src="{{ asset('js/public-header.js') }}?v={{ @filemtime(public_path('js/public-header.js')) }}" defer></script>
 </body>
 </html>

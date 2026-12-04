@@ -27,24 +27,8 @@
         // Tabel social_posts belum dimigrasi.
     }
 
-    // Konten contoh jika admin belum mengisi sosial media.
-    if ($cards->isEmpty()) {
-        $cards = collect([
-            'DfELll7SvLa',
-            'DfB_mr1yrc_',
-            'De_dstZSaaq',
-            'DejZHd7yW3U',
-            'DeqbjzdyRxo',
-            'DegBiAySwv-',
-        ])->map(fn ($c) => [
-            'src' => 'https://www.instagram.com/reel/'.$c.'/embed/',
-            'platform' => 'instagram',
-            'w' => 400,
-            'h' => 760,
-            'mode' => 'crop',
-            'title' => 'Instagram New Armada',
-        ]);
-    }
+    // Tidak ada konten contoh: bila admin belum mengisi / menonaktifkan semua sosial media,
+    // bagian ini tidak ditampilkan sama sekali di web (ADM-080 / PUB-053).
 
     // Carousel looping membutuhkan minimal 6 kartu.
     $carouselCards = $cards;
@@ -62,6 +46,7 @@
     ]);
 @endphp
 
+@if ($cards->isNotEmpty())
 <section id="sosmed" class="ig-section">
     <div class="wrap">
         <div class="ig-brand">
@@ -89,6 +74,7 @@
         @endif
 
         <div class="ig-carousel">
+            <div class="ig-stage">
             <div class="ig-rail" id="igRail">
                 @foreach ($carouselCards as $c)
                     <div class="ig-card">
@@ -107,6 +93,11 @@
                         </iframe>
                     </div>
                 @endforeach
+                <div class="ig-swipe" id="igSwipe" aria-hidden="true"></div>
+            </div>
+            {{-- Tombol geser di kiri/kanan reels: hanya tampil di desktop (> 900px). HP memakai tombol di bawah. --}}
+            <button class="ig-side ig-side-prev" id="igPrevSide" type="button" aria-label="{{ __('site.prev') }}">‹</button>
+            <button class="ig-side ig-side-next" id="igNextSide" type="button" aria-label="{{ __('site.next') }}">›</button>
             </div>
 
             <div class="ig-ctrl">
@@ -122,3 +113,4 @@
         </div>
     </div>
 </section>
+@endif

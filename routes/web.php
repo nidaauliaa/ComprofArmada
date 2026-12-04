@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ProductModelController;
 use App\Http\Controllers\Admin\SalesContactController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SocialPostController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NewsPageController;
 use App\Http\Controllers\ProductFrontendController;
@@ -29,6 +30,15 @@ Route::get('/', function () {
 
     return view('welcome', compact('news'));
 });
+
+// SSO dari superapp (alamat rahasia dari .env: SSO_PATH). Aktif hanya bila SSO_ENABLED=true. /login biasa tetap berfungsi.
+Route::match(['get', 'post'], '/'.trim((string) config('sso.path', 'masuk-sso'), '/'), [SsoController::class, 'login'])
+    ->middleware('throttle:20,1')
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('sso.login');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

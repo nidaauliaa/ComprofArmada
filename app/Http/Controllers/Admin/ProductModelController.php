@@ -51,8 +51,9 @@ class ProductModelController extends Controller
 
     public function store(Request $request, Category $category): RedirectResponse
     {
-        $data  = $request->validate($this->rules(), [], $this->attributes());
+        $data  = $request->validate($this->rules(), $this->messages(), $this->attributes());
         $files = $request->file('galleries', []);
+        $this->assertGalleryLimit(null, $files);
 
         unset($data['image'], $data['galleries']);
         $data['brand']       = ($data['brand'] ?? null) ?: 'NEW ARMADA';
@@ -74,8 +75,9 @@ class ProductModelController extends Controller
 
     public function update(Request $request, ProductModel $productModel): RedirectResponse
     {
-        $data  = $request->validate($this->rules(), [], $this->attributes());
+        $data  = $request->validate($this->rules(), $this->messages(), $this->attributes());
         $files = $request->file('galleries', []);
+        $this->assertGalleryLimit($productModel, $files);
 
         unset($data['image'], $data['galleries']);
         $data['brand'] = ($data['brand'] ?? null) ?: 'NEW ARMADA';
@@ -156,9 +158,9 @@ class ProductModelController extends Controller
             'description' => 'nullable|string|max:5000',
             'description_en' => 'nullable|string|max:5000',
             'description_zh' => 'nullable|string|max:5000',
-            'image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:51200',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'galleries'   => 'nullable|array|max:20',
-            'galleries.*' => 'image|mimes:jpeg,png,jpg,webp|max:51200',
+            'galleries.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
         ];
     }
 
@@ -193,5 +195,31 @@ class ProductModelController extends Controller
         }
 
         return $slug;
+    }
+
+    private const MAX_GALLERY = 20;
+
+    /** Total galeri (yang sudah ada + yang baru dipilih) tidak boleh lebih dari 20 foto. */
+    private function assertGalleryLimit(?ProductModel $model, array $files): void
+    {
+        $existing = $model ? $model->galleries()->count() : 0;
+        $new = count($files);
+
+        if ($existing + $new > self::MAX_GALLERY) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'galleries' => 'Galeri maksimal '.self::MAX_GALLERY.' foto. Saat ini sudah ada '.$existing.' foto, Anda menambah '.$new.'. Hapus beberapa foto lama atau kurangi pilihan.',
+            ]);
+        }
+    }
+
+    private function messages(): array
+    {
+        return [
+            'image.max'         => 'Foto utama maksimal 5 MB.',
+            'galleries.*.max'   => 'Setiap foto galeri maksimal 5 MB.',
+            'galleries.max'     => 'Galeri maksimal 20 foto sekali pilih.',
+            'image.image'       => 'Foto utama harus berupa gambar (JPG, PNG, atau WebP).',
+            'galleries.*.image' => 'Foto galeri harus berupa gambar (JPG, PNG, atau WebP).',
+        ];
     }
 }

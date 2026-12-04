@@ -1,4 +1,4 @@
-/* ===== Tambahan admin (PIC Gustam): Sosial Media & Pengaturan. Memakai variabel dari admin.css ===== */
+/* ===== Tambahan admin: Instagram & Sosial Media dan Pengaturan Situs. Memakai variabel dari admin.css ===== */
 .alert-error{padding:12px 14px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:6px;margin-bottom:14px;font-weight:500}
 .sp-add .sp-row{display:flex;gap:10px;flex-wrap:wrap}
 .sp-add .sp-row input{flex:1;min-width:240px;margin-top:0}
@@ -127,7 +127,13 @@ dialog.sp-dialog textarea.sp-json{display:block;width:calc(100% - 40px);margin:1
     .sp-head .sp-hint{flex-basis:100%;margin-left:0}
 }
 
-/* ===== Fix overflow halaman Instagram ===== */
+/* Judul/keterangan sosial media yang sangat panjang tidak boleh melebarkan halaman */
+.row .rt{min-width:0;overflow-wrap:anywhere}
+.row .rt b,.row .rt small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sp-dialog,.sp-add{max-width:100%}
+
+/* ===== Dari tim: perbaikan overflow halaman Instagram (digabung dari admin-gustam.css lama) ===== */
+
 
 #spSortList,
 #spSortList .sp-sort-item,
@@ -213,3 +219,4 @@ dialog.sp-dialog textarea.sp-json {
         width: 20px;
     }
 }
+

@@ -100,7 +100,7 @@
                         <span id="cImgText">Klik untuk unggah foto</span>
                         <img id="cImg" src="" alt="" hidden>
                     </div>
-                    <input type="file" name="image" id="cFile" accept="image/*" hidden>
+                    <input type="file" name="image" id="cFile" accept="image/*" data-max-mb="5" data-label="Foto poster" hidden>
                 </label>
             </div>
             <div class="df">

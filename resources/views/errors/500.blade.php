@@ -1,0 +1,1 @@
+@include('errors._base', ['code' => 500, 'title' => 'Terjadi kesalahan di server', 'message' => 'Maaf, ada gangguan. Tim kami sudah mendapat catatan kesalahannya. Silakan coba lagi beberapa saat lagi.'])

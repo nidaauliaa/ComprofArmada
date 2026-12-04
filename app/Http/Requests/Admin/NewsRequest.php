@@ -23,7 +23,9 @@ class NewsRequest extends FormRequest
             'category'                 => ['required', Rule::in(News::CATEGORIES)],
             'published_at'             => ['required', 'date'],
             'is_active'                => ['nullable', 'boolean'],
-            'thumbnail'                => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            // Thumbnail wajib saat membuat berita baru; saat mengubah boleh dikosongkan (memakai yang lama).
+            // Batas 15 MB mengikuti fitur crop thumbnail dari tim (hasil crop yang diunggah hanya ratusan KB).
+            'thumbnail'                => array_merge($this->route('news') ? ['nullable'] : ['required'], ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360']),
             'remove_thumbnail'         => ['nullable', 'boolean'],
 
             'blocks'                   => ['nullable', 'array', 'max:60'],
@@ -52,6 +54,7 @@ class NewsRequest extends FormRequest
     {
         return [
             'required'   => ':attribute wajib diisi.',
+            'thumbnail.required' => 'Thumbnail wajib diunggah untuk berita baru.',
             'image'      => ':attribute harus berupa gambar.',
             'mimes'      => ':attribute harus berformat JPG, PNG, atau WebP.',
             'uploaded'   => ':attribute gagal diunggah. Kemungkinan ukuran file terlalu besar, coba kecilkan fotonya.',

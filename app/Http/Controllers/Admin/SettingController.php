@@ -84,10 +84,26 @@ class SettingController extends Controller
             'meta_description' => 'nullable|array',
             'meta_description.*' => 'nullable|string|max:300',
         ];
+        foreach ([
+            'social_instagram' => ['instagram.com', 'instagr.am'],
+            'social_facebook'  => ['facebook.com', 'fb.com'],
+            'social_youtube'   => ['youtube.com', 'youtu.be'],
+            'social_tiktok'    => ['tiktok.com'],
+            'social_linkedin'  => ['linkedin.com'],
+        ] as $field => $hosts) {
+            $rules[$field] = $this->socialRule($hosts);
+        }
+
         $request->validate($rules, [
             'profile_video.mimetypes' => 'Format video harus MP4, WebM, atau MOV.',
             'profile_video.max'       => 'Ukuran video maksimal 300 MB.',
             'profile_video.uploaded'  => 'Video gagal diunggah. Kemungkinan melebihi batas upload PHP (upload_max_filesize / post_max_size).',
+        ], [
+            'social_instagram' => 'Link Instagram',
+            'social_facebook'  => 'Link Facebook',
+            'social_youtube'   => 'Link YouTube',
+            'social_tiktok'    => 'Link TikTok',
+            'social_linkedin'  => 'Link LinkedIn',
         ]);
 
         $youtubeUrl = trim((string) $request->input('youtube_video_id'));
@@ -145,5 +161,25 @@ class SettingController extends Controller
             Setting::put('profile_video', null);
         }
         return back()->with('success', 'Pengaturan tersimpan.');
+    }
+
+    /** Aturan link sosial media: wajib http(s) dan domainnya harus milik platform yang dimaksud. */
+    private function socialRule(array $hosts): array
+    {
+        return [
+            'nullable',
+            'url:http,https',
+            'max:300',
+            function (string $attribute, mixed $value, \Closure $fail) use ($hosts) {
+                $host = strtolower((string) parse_url((string) $value, PHP_URL_HOST));
+                $host = (string) preg_replace('/^(www|m|web|mobile)\./', '', $host);
+                foreach ($hosts as $h) {
+                    if ($host === $h || str_ends_with($host, '.'.$h)) {
+                        return;
+                    }
+                }
+                $fail(':attribute harus berupa alamat dari '.implode(' atau ', $hosts).' (contoh: https://'.$hosts[0].'/...).');
+            },
+        ];
     }
 }

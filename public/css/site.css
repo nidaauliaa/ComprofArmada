@@ -1,0 +1,294 @@
+/* ===== Fitur situs: pengalih bahasa, pencarian, sosial media embed ===== */
+
+/* =========================================================
+   Navbar bersama: transparan, hanya di-blur setelah halaman
+   discroll.
+   ========================================================= */
+
+#siteHeader{
+    --header-text: #ffffff;
+    --header-text-scrolled: #333333;
+    --header-accent: var(--red-primary, #ff5733);
+
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    isolation: isolate;
+    background: transparent;
+    transition: transform 280ms ease;
+}
+
+/* Layer blur dipisah dari konten header. */
+#siteHeader::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: transparent;
+    transition: opacity 220ms ease;
+}
+
+/* ---------- State: sudah discroll ---------- */
+#siteHeader.is-scrolled::before{ opacity: 1; }
+
+/* Glass blur (jika browser mendukung) */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    #siteHeader.is-scrolled::before{
+        -webkit-backdrop-filter: blur(20px);
+                backdrop-filter: blur(20px);
+    }
+}
+
+/* ---------- Warna teks saat discroll ---------- */
+#siteHeader nav a:not(.btn),
+#siteHeader .lang,
+#siteHeader .brand-text{
+    transition: color 180ms ease, border-color 180ms ease,
+                background-color 180ms ease, text-shadow 180ms ease;
+}
+
+#siteHeader.is-scrolled nav a:not(.btn){
+    color: var(--header-text-scrolled);
+    text-shadow: none;
+}
+#siteHeader.is-scrolled nav a:not(.btn):hover,
+#siteHeader.is-scrolled nav a:not(.btn):focus-visible{
+    color: var(--header-accent);
+}
+
+#siteHeader.is-scrolled .lang{
+    border-color: rgba(18,39,77,.12);
+    background: rgba(255,255,255,.55);
+    color: var(--header-text-scrolled);
+    text-shadow: none;
+}
+
+#siteHeader.is-scrolled .brand-text{
+    color: var(--header-text-scrolled);
+    text-shadow: none;
+}
+
+/* ---------- Logo ---------- */
+#siteHeader .brand img.site-logo-horizontal{
+    display: block;
+    width: auto;
+    height: 46px;
+    max-width: none;
+    object-fit: contain;
+    object-position: left center;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,.22));
+    transition: filter 220ms ease, max-height 220ms ease;
+}
+#siteHeader.is-scrolled .brand img.site-logo-horizontal{
+    filter: drop-shadow(0 1px 3px rgba(15,23,42,.12));
+}
+
+/* ---------- Aksesibilitas ---------- */
+@media (prefers-reduced-motion: reduce){
+    #siteHeader,
+    #siteHeader::before,
+    #siteHeader nav a,
+    #siteHeader .lang,
+    #siteHeader .brand-text,
+    #siteHeader .brand img{
+        transition: none !important;
+    }
+}
+/* pengalih bahasa & tombol cari (memakai gaya pill ".lang" milik tim) */
+.lang-wrap{position:relative;display:inline-block}
+.lang{cursor:pointer;font-family:var(--font-sans,inherit)}
+button.lang.icon{display:inline-grid;place-items:center;width:36px;height:34px;padding:0}
+button.lang.icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lang-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:140px;background:#fff;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:6px;box-shadow:0 12px 30px rgba(15,23,42,.14);display:none;z-index:50}
+.lang-wrap.open .lang-menu{display:block}
+.lang-menu a{display:block!important;padding:9px 12px!important;border-radius:6px;color:#333!important;text-shadow:none!important;font:600 13px/1.4 var(--font-sans,inherit)}
+.lang-menu a.on,.lang-menu a:hover{background:#f1f5f9;color:#ff5733!important}
+.lang-menu a::after{display:none!important}
+@media(max-width:900px){.lang-wrap,.lang,button.lang.icon{display:inline-block}nav .lang-wrap{display:inline-block!important}}
+
+/* pencarian */
+.search-pop{position:fixed;inset:0;z-index:300;background:rgba(8,15,32,.78);backdrop-filter:blur(6px);padding:12vh 20px 0}
+.search-pop[hidden]{display:none}
+.search-box{max-width:680px;margin:0 auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.4);color:#0f172a}
+.search-box form{display:flex;gap:10px}
+.search-box input{flex:1;font:500 18px var(--font-sans,sans-serif);padding:14px 16px;border:1px solid #cbd5e1;border-radius:6px}
+.search-box input:focus{outline:3px solid rgba(59,130,246,.35);border-color:#3b82f6}
+.sug{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.sug a{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;color:#0f172a}
+.sug a:hover{background:#f1f5f9}
+.sug small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+
+/* Tautan menu (#produk, #unit, #layanan, ...) tidak lagi tertutup header yang menempel di atas */
+html{scroll-padding-top:96px}
+section[id],div[id^="layanan"],[id="layanan"]{scroll-margin-top:96px}
+
+/* =========================================================
+   Header responsif
+   - Laptop & tablet (lebar > 760px): logo + tulisan NEW ARMADA + semua menu.
+   - Jendela desktop diperkecil sampai <= 760px: menu Produk/Bisnis Unit/Berita/Lokasi bergeser ke kanan
+     masuk ke "Tentang Kami", tulisan NEW ARMADA bergeser ke kiri masuk ke logo. Diperbesar: kebalikannya.
+   - HP Android / iPhone: selalu ringkas (logo, Tentang Kami, bahasa, Hubungi Kami).
+   Mode ringkas diatur media query CSS (tanpa JavaScript); skrip hanya menandai HP lewat kelas .hdr-phone dan .hdr-ready.
+   ========================================================= */
+#siteHeader{ --nav-gap: 28px; --hdr-ease: cubic-bezier(.4,0,.2,1); --hdr-dur: .55s; }
+#siteHeader .wrap.nav{ padding-left: clamp(16px, 2.4vw, 32px); padding-right: clamp(16px, 2.4vw, 32px); }
+#siteHeader .brand{ gap: 0; flex-shrink: 0; }
+#siteHeader nav{ gap: 0; flex-wrap: nowrap; }
+#siteHeader nav > *{ flex-shrink: 0; }
+#siteHeader nav > * + *{ margin-left: var(--nav-gap); }
+#siteHeader nav > .nav-links + *{ margin-left: 0; } /* jarak sudah ada di dalam barisan menu */
+#siteHeader nav a.nav-about{ display: inline-block !important; white-space: nowrap; }
+#siteHeader nav .btn{ white-space: nowrap; }
+
+/* tulisan NEW ARMADA di samping logo */
+#siteHeader .brand-word{
+    display: grid; grid-template-columns: 1fr; opacity: 1;
+}
+#siteHeader .brand-word-in{ min-width: 0; overflow: hidden; }
+#siteHeader .brand-word img{
+    display: block; height: 28px; width: auto; max-width: none;
+    margin-left: 12px; transform: translateX(0);
+    filter: drop-shadow(0 1px 6px rgba(0,0,0,.25));
+}
+
+/* empat menu pertama */
+#siteHeader .nav-links{ display: grid; grid-template-columns: 1fr; opacity: 1; }
+#siteHeader .nav-links-in{ min-width: 0; overflow: hidden; }
+#siteHeader .nav-links-row{ display: flex; align-items: center; gap: var(--nav-gap); padding-right: var(--nav-gap); transform: translateX(0); }
+#siteHeader .nav-links a{ display: inline-block !important; white-space: nowrap; }
+
+/* animasi hanya setelah halaman siap (agar tidak bergerak saat pertama dibuka) */
+html.hdr-ready #siteHeader .brand-word,
+html.hdr-ready #siteHeader .nav-links{
+    transition: grid-template-columns var(--hdr-dur) var(--hdr-ease), opacity calc(var(--hdr-dur) * .8) ease;
+}
+html.hdr-ready #siteHeader .brand-word img,
+html.hdr-ready #siteHeader .nav-links-row{
+    transition: transform var(--hdr-dur) var(--hdr-ease);
+}
+
+/* tablet / jendela sempit tapi belum ringkas: rapatkan sedikit */
+@media (max-width: 900px){
+    #siteHeader{ --nav-gap: 12px; }
+    #siteHeader nav{ font-size: 13px; }
+    #siteHeader .brand img.site-logo-horizontal{ height: 40px; }
+    #siteHeader .brand-word img{ height: 22px; margin-left: 9px; }
+    #siteHeader nav .btn{ padding: 9px 14px; }
+}
+
+/* ---------- Keadaan ringkas ----------
+   Murni CSS (media query), tidak bergantung pada JavaScript/cache skrip, supaya sama di Chrome, Edge, Safari.
+   HP (kelas .hdr-phone dari skrip) selalu ringkas, berapa pun lebarnya. */
+html.hdr-phone #siteHeader .brand-word{ grid-template-columns: 0fr; opacity: 0; }
+html.hdr-phone #siteHeader .brand-word img{ transform: translateX(-34px); }
+html.hdr-phone #siteHeader .nav-links{ grid-template-columns: 0fr; opacity: 0; pointer-events: none; visibility: hidden; }
+html.hdr-phone #siteHeader .nav-links-row{ transform: translateX(34px); }
+html.hdr-phone #siteHeader{ --nav-gap: 14px; }
+html.hdr-phone #siteHeader nav{ font-size: 13px; }
+html.hdr-phone #siteHeader .brand img.site-logo-horizontal{ height: 40px; }
+html.hdr-phone #siteHeader nav .btn{ padding: 8px 12px; font-size: 12.5px; }
+html.hdr-ready.hdr-phone #siteHeader .nav-links{
+    /* visibility baru berubah setelah geseran selesai, agar link tidak hilang mendadak */
+    transition: grid-template-columns var(--hdr-dur) var(--hdr-ease), opacity calc(var(--hdr-dur) * .8) ease, visibility 0s linear var(--hdr-dur);
+}
+
+@media (max-width: 760px){
+    html #siteHeader .brand-word{ grid-template-columns: 0fr; opacity: 0; }
+    html #siteHeader .brand-word img{ transform: translateX(-34px); }
+    html #siteHeader .nav-links{ grid-template-columns: 0fr; opacity: 0; pointer-events: none; visibility: hidden; }
+    html #siteHeader .nav-links-row{ transform: translateX(34px); }
+    html #siteHeader{ --nav-gap: 14px; }
+    html #siteHeader nav{ font-size: 13px; }
+    html #siteHeader .brand img.site-logo-horizontal{ height: 40px; }
+    html #siteHeader nav .btn{ padding: 8px 12px; font-size: 12.5px; }
+    html.hdr-ready #siteHeader .nav-links{
+        /* visibility baru berubah setelah geseran selesai, agar link tidak hilang mendadak */
+        transition: grid-template-columns var(--hdr-dur) var(--hdr-ease), opacity calc(var(--hdr-dur) * .8) ease, visibility 0s linear var(--hdr-dur);
+    }
+
+}
+
+/* HP kecil */
+@media (max-width: 380px){
+    #siteHeader{ --nav-gap: 8px; }
+    #siteHeader nav{ font-size: 12px; }
+    #siteHeader .brand img.site-logo-horizontal{ height: 34px; }
+    #siteHeader nav .btn{ padding: 7px 9px; font-size: 12px; }
+    #siteHeader .lang{ padding: 5px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    #siteHeader .brand-word, #siteHeader .nav-links,
+    #siteHeader .brand-word img, #siteHeader .nav-links-row{ transition: none !important; }
+}
+
+/* ===== Kategori produk di beranda: ukuran tablet (901-1279px) tidak lagi terpotong ===== */
+@media (min-width: 901px) and (max-width: 1279px){
+    .cat-card{ padding: 36px 18px; }
+    .cat-card h3{ white-space: normal; font-size: clamp(20px, 2.3vw, 28px); line-height: 1.08; overflow-wrap: anywhere; }
+    .cat-card.active .cat-bottom-content{ padding-right: 54px; }
+    .cat-big-text{ left: 16px; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-size: clamp(32px, 4.2vw, 52px); bottom: 150px; }
+    .cat-bus-poster{ bottom: 175px; }
+    .cat-arrow{ right: 16px; bottom: 32px; width: 38px; height: 38px; }
+}
+
+/* ===== Kategori produk di beranda: tablet potret (601-900px) - poster tidak lagi terpotong di atas kartu ===== */
+@media (min-width: 601px) and (max-width: 900px){
+    .cat-card{ min-height: 380px; padding: 32px 28px; }
+    .cat-bus-poster{ width: auto; max-width: 62%; max-height: calc(100% - 200px); bottom: 125px; }
+    .cat-big-text{ left: 24px; max-width: calc(100% - 48px); overflow: hidden; text-overflow: ellipsis; font-size: clamp(40px, 8vw, 72px); bottom: 100px; }
+    .cat-card h3{ white-space: normal; line-height: 1.08; padding-right: 60px; }
+}
+
+/* ===== Geser layar sentuh (HP & tablet): banner, berita, carousel Instagram ===== */
+.hero-slider{ touch-action: pan-y pinch-zoom; }
+.news-track{ touch-action: pan-x pan-y pinch-zoom; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.ig-swipe{ display: none; }
+@media (hover: none) and (pointer: coarse){
+    .ig-swipe{ display: block; position: absolute; inset: 0; z-index: 20; touch-action: pan-y pinch-zoom; }
+    .ig-swipe.off{ pointer-events: none; }
+}
+
+/* ===== Kategori produk di beranda: HP & tablet portrait (<= 900px) =====
+   Poster ditempatkan di zona sendiri di bawah label "NEW ARMADA" dan di atas tulisan besar,
+   dengan tinggi mengikuti kartu (object-fit: contain), sehingga tidak lagi menimpa label atau terpotong. */
+@media (max-width: 900px){
+    .cats-fullscreen .cat-card{ min-height: 380px; padding: 26px 20px; }
+    .cats-fullscreen .cat-bus-poster{
+        top: 58px; bottom: auto; left: 50%;
+        width: auto; height: calc(100% - 226px); max-width: calc(100% - 28px);
+        transform: translateX(-50%); object-fit: contain; object-position: center;
+    }
+    .cats-fullscreen .cat-big-text{
+        bottom: 108px; left: 20px; max-width: calc(100% - 40px);
+        overflow: hidden; text-overflow: ellipsis; font-size: clamp(40px, 12vw, 64px);
+    }
+    .cats-fullscreen .cat-bottom-content{ padding-right: 64px; }
+    .cats-fullscreen .cat-card h3{ white-space: normal; line-height: 1.05; overflow-wrap: anywhere; }
+    .cats-fullscreen .cat-arrow{ right: 20px; bottom: 26px; }
+}
+
+/* ===== Carousel Instagram =====
+   HP (<= 900px): desain lama (tombol Follow di kiri, panah di kanan bawah).
+   Desktop (> 900px): panah geser di kiri & kanan reels, tombol Follow Instagram di tengah. */
+.ig-stage{ position: relative; }
+.ig-side{ display: none; }
+@media (min-width: 901px){
+    .ig-ctrl{ justify-content: center; }
+    .ig-ctrl .ig-arrows{ display: none; }
+    .ig-side{
+        display: grid; place-items: center;
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 48px; height: 48px; padding: 0;
+        border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75);
+        background: rgba(255,255,255,.2); backdrop-filter: blur(4px);
+        color: #fff; font-size: 24px; line-height: 1; cursor: pointer; z-index: 30;
+        transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
+    }
+    .ig-side-prev{ left: -26px; }
+    .ig-side-next{ right: -26px; }
+    .ig-side:hover{ background: var(--red-primary, #ff5733); border-color: var(--red-primary, #ff5733); transform: translateY(-50%) scale(1.08); }
+    .ig-side:focus-visible{ outline: 3px solid #fff; outline-offset: 3px; }
+}

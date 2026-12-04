@@ -46,7 +46,7 @@ class PlantRequest extends FormRequest
             'address_en'       => ['nullable', 'string', 'max:500'],
             'address_zh'       => ['nullable', 'string', 'max:500'],
             'phones'           => ['nullable', 'array', 'max:10'],
-            'phones.*'         => ['string', 'max:50'],
+            'phones.*'         => ['string', 'max:50', 'regex:/^\+?[0-9][0-9\s().\-]{5,29}$/'],
             'phone_names'      => ['nullable', 'array', 'max:10'],
             'phone_names.*'    => ['nullable', 'string', 'max:100'],
             'email'            => ['nullable', 'email', 'max:150'],
@@ -88,6 +88,7 @@ class PlantRequest extends FormRequest
     {
         return [
             'required' => ':attribute wajib diisi.',
+            'phones.*.regex' => 'Nomor telepon hanya boleh berisi angka (boleh diawali +) serta spasi, tanda kurung, titik, atau strip. Huruf tidak diperbolehkan.',
             'url'      => ':attribute harus berupa link lengkap yang diawali https://',
             'email'    => ':attribute harus berupa alamat email yang benar.',
             'numeric'  => ':attribute harus berupa angka, contoh -7.4950 (pakai titik).',

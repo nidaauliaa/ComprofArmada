@@ -122,7 +122,7 @@
                         <span id="mImgText">Klik untuk unggah foto</span>
                         <img id="mImg" src="" alt="" hidden>
                     </div>
-                    <input type="file" name="image" id="mFile" accept="image/*" hidden>
+                    <input type="file" name="image" id="mFile" accept="image/*" data-max-mb="5" data-label="Foto produk" hidden>
                 </label>
 
                 <div class="g3">
@@ -143,7 +143,7 @@
                     <p class="gh" id="mGalHint">Pilih beberapa foto sekaligus atau tambah bertahap. Klik (✕) untuk menghapus.</p>
                     <div class="gl" id="mGalOld"></div>
                     <button type="button" class="b o s" id="mGalBtn"><svg class="i"><use href="#i-plus"/></svg> Tambah foto galeri</button>
-                    <input type="file" name="galleries[]" id="mGalFile" accept="image/*" multiple hidden>
+                    <input type="file" name="galleries[]" id="mGalFile" accept="image/*" multiple data-max-mb="5" data-max-files="20" data-label="Foto galeri" hidden>
                     <div class="gl" id="mGalNew"></div>
                 </div>
             </div>

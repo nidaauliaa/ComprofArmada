@@ -42,6 +42,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        // Bila masuk lewat superapp, setelah Keluar kembali ke superapp (SSO_LOGOUT_REDIRECT)
+        $back = (string) config('sso.logout_redirect');
+
+        return redirect($back !== '' ? $back : '/');
     }
 }

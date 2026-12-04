@@ -46,12 +46,44 @@
             </header>
 
             <main class="am" id="mainContent" tabindex="-1">
+                {{-- Pesan error umum (validasi gagal / pesan server). Halaman yang sudah menampilkan error sendiri tidak ditampilkan dobel (lihat skrip di bawah). --}}
+                @if ($errors->any() || session('error') || session('warning'))
+                    <div id="layoutFlash" class="flash-alerts" role="alert">
+                        @if (session('warning'))
+                            <div class="alert-warning">{{ session('warning') }}</div>
+                        @endif
+                        @if (session('error'))
+                            <div class="alert-error">{{ session('error') }}</div>
+                        @endif
+                        @if ($errors->any())
+                            <div class="alert-error">
+                                <b>Data belum tersimpan. Periksa isian berikut:</b>
+                                <ul>
+                                    @foreach (array_unique($errors->all()) as $message)
+                                        <li>{{ $message }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
         </div>
     </div>
 
     @stack('modals')
+
+    <script>
+        window.UPLOAD_LIMITS = { upload_mb: {{ \App\Support\UploadLimits::uploadMaxMb() }}, post_mb: {{ \App\Support\UploadLimits::postMaxMb() }} };
+        (function () {
+            var f = document.getElementById('layoutFlash');
+            if (f && document.querySelector('#mainContent .alert-error:not(#layoutFlash .alert-error)')) { f.remove(); }
+            if (f && f.parentNode) { f.scrollIntoView({ block: 'nearest' }); }
+        })();
+    </script>
+    <script src="{{ asset('js/admin-guard.js') }}?v={{ @filemtime(public_path('js/admin-guard.js')) }}"></script>
 
     <script>
         // Desktop: sidebar ciut. Mobile: drawer dengan overlay dan fokus yang terkendali.
